@@ -1,0 +1,41 @@
+name: Feedback
+description: Tell me what worked, what didn't, or what to add
+title: "Feedback: "
+body:
+  - type: dropdown
+    id: helpful
+    attributes:
+      label: Was the site helpful?
+      options:
+        - "Yes"
+        - Somewhat
+        - "No"
+    validations:
+      required: true
+  - type: checkboxes
+    id: used
+    attributes:
+      label: What did you use?
+      options:
+        - label: The checker (likely causes)
+        - label: The vomit guide
+        - label: The vomit log
+        - label: The vet report PDF
+        - label: Find a vet
+  - type: textarea
+    id: what
+    attributes:
+      label: What worked, what was confusing, or what should I add?
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Phone
+        - Computer
+        - Tablet
+  - type: markdown
+    attributes:
+      value: "Please don't include personal details. This is public. If your cat is sick right now, call your vet."

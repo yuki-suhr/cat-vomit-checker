@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why is my cat throwing up?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, kind, clinical-enough; a worried owner at 2am.
+   IDEA: a vet clinic intake card that triages as you fill it in.
+   PICTURE: the form itself, with a live "likely causes" chart beside it.
+   COLOUR and TYPE: deep ink-blue band, white card, apricot accent, red only for urgent. Nunito.
+   LAYOUT: header band, then form left + sticky results right; stacks under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f8,#12141a);--card:light-dark(#fff,#1b1e27);--ink:light-dark(#1c1f26,#eceef3);
+--mute:light-dark(#5b6170,#a3a9b8);--line:light-dark(#e2e4ea,#2c3040);--band:light-dark(#1f2a44,#0c1220);
+--acc:#ff9f43;--accInk:light-dark(#9a4f00,#ffbf80);--chip:light-dark(#f0f1f5,#252937);
+--red:light-dark(#c0392b,#ff6b5b);--redBg:light-dark(#fdecea,#3a1714);--amb:light-dark(#9a6400,#f2c14e);--ambBg:light-dark(#fff6e0,#33290f);
+--ok:light-dark(#2f7d4f,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header.band{background:var(--band);color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:800}
+header p{margin:0;max-width:60ch;color:#cfd6e6}
+header img.hero{width:190px;height:auto;flex:none;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:rotate(-3deg)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.nav a{color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:10px 16px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.nav a:hover{background:rgba(255,255,255,.22)}
+.disc{background:var(--ambBg);color:var(--ink);border-bottom:1px solid var(--line);padding:12px max(5vw,16px);font-size:15px}
+.disc b{color:var(--amb)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:28px;max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 64px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,3vw,28px);margin-bottom:18px}
+h2{font-size:22px;margin:0 0 4px;line-height:1.2}
+.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--chip);border:1.5px solid transparent;cursor:pointer;font-size:15px;user-select:none}
+.chips input:checked+span{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] .chips input:checked+span{background:var(--acc);color:#1c1f26;border-color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips input:checked+span{background:var(--acc);color:#1c1f26;border-color:var(--acc)}}
+.chips input:focus-visible+span,button:focus-visible,textarea:focus-visible,input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{width:100%;font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea,input[type=text]{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:96px;resize:vertical}
+button{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--chip);color:var(--ink)}
+button.pri{background:var(--acc);color:#1c1f26}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.drop img{width:120px;height:120px;object-fit:cover;border-radius:10px}
+.drop.over{border-color:var(--acc)}
+#aiOut{margin-top:12px;font-size:15px;white-space:pre-wrap}
+.plantRow{display:flex;gap:8px}.plantRow input{flex:1}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pl span{display:inline-flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.pl button{min-height:30px;padding:2px 10px;font-size:14px;background:transparent;color:inherit}
+.t-danger{background:var(--redBg);color:var(--red)}.t-toxic{background:var(--ambBg);color:var(--amb)}.t-safe{background:light-dark(#e7f5ec,#163322);color:var(--ok)}.t-unk{background:var(--chip);color:var(--mute)}
+aside{position:sticky;top:16px}.m-only{display:none}@media(max-width:900px){.m-only{display:block}aside #urgent{display:none}}
+@media(max-width:900px){aside{position:static}}
+.urgent{background:var(--redBg);border:2px solid var(--red);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.urgent h3{color:var(--red);margin:0 0 6px;font-size:20px}
+.urgent ul{margin:6px 0 0;padding-left:20px}
+.cause{padding:12px 0;border-top:1px solid var(--line)}
+.cause:first-of-type{border-top:0}
+.ch{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.ch small{font-weight:700;color:var(--mute);white-space:nowrap}
+.meter{height:10px;background:var(--chip);border-radius:6px;margin:6px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.cause p{margin:0;font-size:15px;color:var(--mute)}
+.cause ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.empty{color:var(--mute);font-size:15px}
+.flags li{margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+
+#log{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;scroll-margin-top:16px}
+#log>h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px}
+.lg{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.lg{grid-template-columns:minmax(0,1fr)}}
+input[type=datetime-local]{display:block;-webkit-appearance:none;appearance:none;max-width:100%;text-align:left;width:100%;font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=datetime-local]::-webkit-datetime-edit{padding:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--chip);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(28px,4vw,38px);line-height:1}
+.stat span{font-size:14px;color:var(--mute)}
+.trend{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-weight:700}
+.trend.red{background:var(--redBg);color:var(--red);border:2px solid var(--red)}.trend.amb{background:var(--ambBg);color:var(--amb)}.trend.ok{background:light-dark(#e7f5ec,#163322);color:var(--ok)}
+.trend small{display:block;font-weight:500;color:var(--ink);margin-top:4px;font-size:15px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:150px;padding-top:18px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.bars i{display:block;width:100%;max-width:34px;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.bars i.z{background:var(--line)}.bars i.hi{background:var(--red)}
+.bars em{font-style:normal;font-size:13px;font-weight:800;margin-bottom:2px}
+.bl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px;white-space:nowrap}
+@media(max-width:520px){.bl span:nth-child(odd){visibility:hidden}}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.ent time{font-weight:800}.ent .lk{font-size:14px;color:var(--mute)}.ent p{margin:2px 0 0;font-size:15px;grid-column:1/-1}
+.ent button{min-height:36px;padding:4px 12px;font-size:14px}
+.emptyLog{display:flex;gap:16px;align-items:center;color:var(--mute)}.emptyLog svg{width:84px;height:84px;flex:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 12px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:9;max-width:92vw}
+.toast button{background:var(--acc);color:#1c1f26;min-height:36px}
+
+.sec{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;scroll-margin-top:16px}
+.sec>h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.gc.more{display:none}.gg.open .gc.more{display:flex}
+.gpic{background:var(--chip);padding:10px 20px 0}.gpic svg{display:block;width:100%;height:110px}
+.gb{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gb p{margin:0;font-size:15px}.gb button{margin-top:auto;align-self:flex-start}
+.gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 8px}.gh h3{margin:0;font-size:18px;line-height:1.25}
+.badge{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.vlinks{display:grid;gap:8px;margin-top:14px}
+.vlinks a{display:flex;align-items:center;min-height:48px;padding:10px 16px;border-radius:12px;background:var(--chip);color:var(--ink);font-weight:800;text-decoration:none}
+.vlinks a::after{content:"↗";margin-left:auto;color:var(--accInk)}
+.vlinks a:hover,.vlinks a:focus-visible{outline:3px solid var(--acc)}
+.hot{border:2px solid var(--red)}.hot a{color:var(--red);font-size:24px;font-weight:800;text-decoration:none;white-space:nowrap}
+.fb{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0}.fbbtn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:12px;background:var(--acc);color:#1c1f26;font-weight:800;text-decoration:none}
+.vetnote{background:var(--ambBg);border:2px solid var(--amb);border-radius:14px;padding:14px 18px;color:var(--ink);font-size:15px;margin-bottom:14px}.vetnote b{color:var(--amb);display:block;margin-bottom:4px;font-size:16px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px;color:var(--mute);font-size:14px}
+footer a{color:var(--accInk)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}header.band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center}header.band>div{display:contents}header h1{grid-column:1;grid-row:1}header img.hero{grid-column:2;grid-row:1;width:84px;border-radius:12px;transform:rotate(-3deg)}header p,header .nav{grid-column:1/-1}header p{margin-top:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Why is my cat throwing up?</h1>
+    <p>Describe it (or add a photo), answer a few questions about food, water and plants, and see the most likely causes as you go. Keep a log so you notice if it starts happening more often.</p>
+    <nav class="nav"><a href="#check">Check a vomit</a><a href="#guide">Vomit guide</a><a href="#log">Vomit log</a><a href="#vet">Find a vet</a><a href="#feedback">Feedback</a></nav>
+  </div>
+  <img class="hero" src="cat.jpg" alt="Crying cat meme: a black and white cat with teary eyes and a paw over its mouth">
+</header>
+<div class="disc"><b>Not a vet.</b> This tool gives general information to help you think and talk to your vet. It can't diagnose your cat. If anything in the red box appears, or you're worried, call your vet or an emergency clinic now. Poison help (US): ASPCA Animal Poison Control <b>(888) 426-4435</b>.</div>
+
+<main id="check">
+<form id="f" autocomplete="off">
+  <div id="urgent2" class="m-only"></div>
+  <section class="card">
+    <h2>About your cat</h2>
+    <p class="hint">Age matters a lot. Breed matters a little, mostly through coat length and a few sensitive-stomach breeds.</p>
+    <fieldset><legend>Age</legend><div class="chips" data-g="age" data-one></div></fieldset>
+    <fieldset style="margin:0"><legend><label for="breed">Breed</label></legend>
+      <select id="breed"><option value="">Not sure / mixed shorthair</option><option value="dlh">Mixed longhair</option><option value="persian">Persian</option><option value="himalayan">Himalayan</option><option value="mainecoon">Maine Coon</option><option value="ragdoll">Ragdoll</option><option value="norwegian">Norwegian Forest Cat</option><option value="siberian">Siberian</option><option value="siamese">Siamese</option><option value="oriental">Oriental Shorthair</option><option value="balinese">Balinese</option><option value="burmese">Burmese</option><option value="bengal">Bengal</option><option value="british">British Shorthair</option><option value="scottish">Scottish Fold</option><option value="abyssinian">Abyssinian</option><option value="sphynx">Sphynx (hairless)</option><option value="other">Other</option></select>
+      <p class="hint" id="breedNote" style="margin:8px 0 0"></p>
+    </fieldset>
+  </section>
+
+  <section class="card">
+    <h2>What did it look like?</h2>
+    <p class="hint">Type a description, add a photo, or just tap what matches.</p>
+    <textarea id="desc" placeholder="e.g. a pile of whole kibble about 10 minutes after breakfast, no blood"></textarea>
+    <div class="drop" id="drop">
+      <img id="prev" alt="Your photo" hidden>
+      <div>
+        <label class="row"><button type="button" id="pick">Add a photo</button><input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+        <p class="hint" id="photoHint" style="margin:6px 0 0">Or drop an image here. It stays in your browser unless you press Analyze.</p>
+      </div>
+    </div>
+    <div class="row"><button type="button" class="pri" id="ai" hidden>Analyze with Claude</button><button type="button" id="stop" hidden>Stop</button></div>
+    <div id="aiOut" aria-live="polite"></div>
+    <fieldset style="margin-top:16px"><legend>Looks like</legend><div class="chips" data-g="look"></div></fieldset>
+  </section>
+
+  <section class="card">
+    <h2>When and how often?</h2>
+    <fieldset><legend>When did it happen?</legend><div class="chips" data-g="when" data-one></div></fieldset>
+    <fieldset><legend>How often lately?</legend><div class="chips" data-g="freq" data-one></div></fieldset>
+  </section>
+
+  <section class="card">
+    <h2>Food and eating</h2>
+    <fieldset><legend>What do they usually eat?</legend><div class="chips" data-g="diet" data-one></div></fieldset>
+    <fieldset><legend>Eating habits</legend><div class="chips" data-g="habit"></div></fieldset>
+    <fieldset><legend>Any human food recently?</legend><div class="chips" data-g="human"></div></fieldset>
+  </section>
+
+  <section class="card">
+    <h2>Water and coat</h2>
+    <fieldset><legend>How much do they drink?</legend><div class="chips" data-g="water" data-one></div></fieldset>
+    <fieldset><legend>Coat and grooming</legend><div class="chips" data-g="coat"></div></fieldset>
+  </section>
+
+  <section class="card">
+    <h2>House plants</h2>
+    <p class="hint">Add every plant your cat can reach, even ones they "never touch". Checked against the ASPCA toxic and non-toxic plant lists.</p>
+    <div class="plantRow"><input type="text" id="plant" list="plantList" placeholder="e.g. pothos, lily, spider plant"><button type="button" id="addPlant">Add</button></div>
+    <datalist id="plantList"></datalist>
+    <div class="pl" id="plants"></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else?</h2>
+    <fieldset><legend>Other signs</legend><div class="chips" data-g="sx"></div></fieldset>
+    <fieldset><legend>Lifestyle and changes</legend><div class="chips" data-g="life"></div></fieldset>
+    <div class="row"><button type="button" class="pri" id="logThis">Add to my log</button><button type="button" id="copy">Copy summary for my vet</button><button type="button" id="startOver">Start over</button><span id="copied" class="hint" style="margin:0"></span></div>
+  </section>
+</form>
+
+<aside>
+  <div id="urgent"></div>
+  <section class="card">
+    <h2>Likely causes</h2>
+    <p class="hint">Ranked from your answers. Updates as you tap.</p>
+    <div id="causes"></div>
+  </section>
+  <section class="card">
+    <h2>See a vet right away if</h2>
+    <ul class="flags">
+      <li>There's blood, or it looks like coffee grounds</li>
+      <li>Vomiting 3+ times in a day, or they can't keep water down</li>
+      <li>Lethargy, hiding, or not eating for 24 hours (12 for kittens)</li>
+      <li>They ate a lily (any part, pollen or vase water), or another toxic plant</li>
+      <li>String, a hair tie or toy pieces may have been swallowed</li>
+      <li>A painful or swollen belly, or straining to pee with little or nothing coming out</li>
+      <li>A kitten, a senior, or a cat with a known illness is vomiting</li>
+    </ul>
+  </section>
+</aside>
+</main>
+
+<section id="guide" class="sec">
+  <h2>Vomit guide</h2>
+  <p class="hint">What it looks like, what it usually means, and how worried to be. The 3 most common are first. Tap "This matches mine" to add it to the checker.</p>
+  <div class="gg" id="gcards"></div>
+  <div class="row" style="justify-content:center;margin-top:16px"><button type="button" id="gmore" aria-expanded="false">See all 9 types</button></div>
+</section>
+
+<section id="log" class="sec">
+  <h2>Vomit log</h2>
+  <p class="hint" id="logWhere">Write down every time it happens. A sudden jump is easy to miss, and your vet will want the dates.</p>
+  <div class="lg">
+    <form class="card" id="lf">
+      <h2>Log an episode</h2>
+      <p class="hint">Takes 10 seconds. Everything but the time is optional.</p>
+      <fieldset><legend><label for="lt">When</label></legend><input type="datetime-local" id="lt" required></fieldset>
+      <fieldset><legend>Looked like</legend><div class="chips" id="llook"></div></fieldset>
+      <fieldset><legend><label for="ln">Notes</label></legend><textarea id="ln" maxlength="300" placeholder="e.g. after breakfast, ate fast, seemed fine after"></textarea></fieldset>
+      <div class="row"><button type="submit" class="pri">Save to log</button><span class="hint" id="lmsg" style="margin:0" aria-live="polite"></span></div>
+    </form>
+    <div>
+      <div id="trend"></div>
+      <div class="stats"><div class="stat"><b id="s7">0</b><span>last 7 days</span></div><div class="stat"><b id="s30">0</b><span>last 30 days</span></div><div class="stat"><b id="sAvg">0</b><span>usual per week</span></div></div>
+      <section class="card"><h2>Per week</h2><p class="hint">Last 12 weeks. Red bars are weeks with 3 or more.</p><div class="bars" id="bars"></div><div class="bl" id="bl"></div></section>
+      <section class="card"><h2>Vet report</h2><p class="hint">A PDF of your log, weekly chart and checker answers to show your vet.</p>
+        <div class="row"><input type="text" id="catName" placeholder="Cat's name (optional)" maxlength="40" style="flex:1;min-width:160px"><button type="button" class="pri" id="pdf">Download PDF</button><button type="button" id="copyRep">Copy report</button></div><p class="hint" id="pmsg" aria-live="polite" style="margin:8px 0 0"></p></section>
+      <section class="card"><h2>History</h2><div id="ents"><p class="empty">Loading your log…</p></div></section>
+    </div>
+  </div>
+</section>
+<section id="vet" class="sec">
+  <h2>Find a vet near me</h2>
+  <div class="lg">
+    <div class="card">
+      <h2>Search near you</h2>
+      <p class="hint">Use your location, or type a city or ZIP. Then open a map.</p>
+      <div class="row"><button type="button" class="pri" id="vloc">Use my location</button></div>
+      <form id="vform" class="plantRow" style="margin-top:12px"><input type="text" id="vzip" placeholder="City or ZIP code" maxlength="80"><button type="submit">Search</button></form>
+      <p class="hint" id="vmsg" aria-live="polite" style="margin:8px 0 0"></p>
+      <div class="vlinks">
+        <a id="vg" href="#" target="_blank" rel="noopener">Emergency vets on Google Maps</a>
+        <a id="va" href="#" target="_blank" rel="noopener">All vets on Google Maps</a>
+        <a id="vap" href="#" target="_blank" rel="noopener">Emergency vets on Apple Maps</a>
+      </div>
+      <p class="hint" style="margin-top:12px">Call ahead so they're ready. Bring a photo of the vomit, any plant or food package, and your vet report.</p>
+    </div>
+    <div class="card hot">
+      <h2>Poison hotlines (US, 24/7)</h2>
+      <p><b>ASPCA Animal Poison Control</b><br><a href="tel:+18884264435">(888) 426-4435</a><br><span class="hint">A consultation fee may apply.</span></p>
+      <p><b>Pet Poison Helpline</b><br><a href="tel:+18557647661">(855) 764-7661</a><br><span class="hint">A fee applies.</span></p>
+      <p class="hint">Call right away if your cat may have eaten a lily, another toxic plant, medicine, or a cleaning product. Outside the US, call your nearest emergency vet.</p>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="undo">Undo</button></div>
+
+<section class="sec" id="feedback"><div class="card fb"><div><h2>Was this helpful?</h2><p class="hint" style="margin:0">I built this for my own cat. Tell me what worked, what didn't, or what to add.</p></div><a class="fbbtn" href="https://github.com/yuki-suhr/cat-vomit-checker/issues/new?template=feedback.yml" target="_blank" rel="noopener">Give feedback</a></div></section>
+<footer>
+  <div class="vetnote" role="note"><b>⚠ Not a vet. Not medical advice.</b> This site gives general information to help you understand and track your cat's vomiting. It can't diagnose, treat or replace a veterinarian. If your cat seems sick, in pain, or you're worried at all, call your vet or an emergency clinic. If your cat may have eaten something toxic, call ASPCA Animal Poison Control (US) at (888) 426-4435.</div>
+  <details><summary>Plant list used here</summary>
+    <table class="stack"><thead><tr><th>Plant</th><th>Risk to cats</th><th>What it can do</th></tr></thead><tbody id="ptable"></tbody></table>
+  </details>
+  <p>Plant safety is based on the <a href="https://www.aspca.org/pet-care/animal-poison-control/cats-plant-list">ASPCA toxic and non-toxic plant list</a>. Not a complete list: if your plant isn't here, check the ASPCA site. This page is general information, not veterinary advice.</p>
+</footer>
+
+<script>
+{
+const G={
+look:[["food","Undigested food / kibble"],["hair","Hairball (tube of hair)"],["foam","White or clear foam"],["bile","Yellow or green liquid"],["grass","Grass or plant bits"],["blood","Red blood or coffee-ground specks"],["brown","Brown, smells like poop"],["object","String, plastic or toy bits"],["worms","Worms"]],
+when:[["soon","Within 30 min of eating"],["later","Hours after eating"],["empty","On an empty stomach / morning"],["unk","Not sure"]],
+freq:[["once","Just once"],["few","2 or 3 times this week"],["many","3+ times in 24 hours"],["chronic","Regularly for weeks"]],
+age:[["kitten","Kitten (under 1)"],["adult","Adult (1 to 9)"],["senior","Senior (10+)"]],
+diet:[["kibble","Kibble only"],["wet","Wet only"],["both","Both"],["raw","Raw / homemade"]],
+habit:[["fast","Eats very fast"],["big","1 or 2 big meals a day"],["multi","Competes with other pets"],["play","Plays right after eating"],["change","Food changed recently"],["treats","Lots of treats"]],
+human:[["dairy","Milk or cheese"],["fatty","Fatty or greasy food"],["onion","Onion, garlic or chives"],["choc","Chocolate"],["grapes","Grapes or raisins"],["spicy","Spicy or seasoned food"],["otherh","Other human food"]],
+water:[["less","Less than usual"],["normal","Normal"],["more","More than usual"]],
+coat:[["long","Long-haired"],["groom","Grooms a lot / shedding"]],
+sx:[["leth","Tired or hiding"],["noeat","Not eating 24h+"],["diar","Diarrhea"],["weight","Losing weight"],["pee","Straining to pee"],["belly","Painful or swollen belly"],["drool","Drooling or pawing at mouth"],["waterup","Can't keep water down"]],
+life:[["outdoor","Goes outside"],["string","Plays with string or hair ties"],["stress","Recent stress (move, new pet)"],["med","New medicine"]]
+};
+// [name, level, note, aliases]  level: danger | toxic | safe
+const P=[
+["Lily (Easter, tiger, Asiatic, stargazer)","danger","Kidney failure, even from pollen or vase water","lily lilies easter lily tiger lily asiatic stargazer lilium"],
+["Daylily","danger","Kidney failure","daylily day lily hemerocallis"],
+["Sago palm","danger","Liver failure","sago palm cycas"],
+["Oleander","danger","Heart problems","oleander"],
+["Lily of the valley","danger","Heart problems","lily of the valley convallaria"],
+["Foxglove","danger","Heart problems","foxglove digitalis"],
+["Azalea / rhododendron","danger","Vomiting, weakness, heart problems","azalea rhododendron"],
+["Kalanchoe","danger","Vomiting, heart rhythm problems","kalanchoe mother of thousands"],
+["Cyclamen","danger","Severe vomiting (especially the tuber)","cyclamen"],
+["Castor bean","danger","Severe vomiting, can be fatal","castor bean ricinus"],
+["Tulip / hyacinth","toxic","Vomiting, drooling (bulbs worst)","tulip hyacinth"],
+["Daffodil","toxic","Vomiting, drooling (bulbs worst)","daffodil narcissus"],
+["Pothos","toxic","Mouth irritation, drooling, vomiting","pothos devils ivy devil's ivy epipremnum"],
+["Philodendron","toxic","Mouth irritation, drooling, vomiting","philodendron heartleaf"],
+["Monstera","toxic","Mouth irritation, drooling, vomiting","monstera swiss cheese split leaf"],
+["Peace lily","toxic","Mouth irritation, vomiting (not a true lily)","peace lily spathiphyllum"],
+["Dieffenbachia (dumb cane)","toxic","Mouth irritation, vomiting","dieffenbachia dumb cane"],
+["Snake plant","toxic","Nausea, vomiting","snake plant sansevieria mother in law"],
+["ZZ plant","toxic","Mouth irritation, vomiting","zz plant zamioculcas"],
+["Aloe vera","toxic","Vomiting, lethargy","aloe aloe vera"],
+["Jade plant","toxic","Vomiting, wobbliness","jade plant crassula"],
+["Dracaena (corn plant)","toxic","Vomiting, drooling, dilated pupils","dracaena corn plant dragon tree"],
+["English ivy","toxic","Vomiting, belly pain, drooling","english ivy hedera ivy"],
+["Chrysanthemum","toxic","Vomiting, diarrhea, drooling","chrysanthemum mum daisy"],
+["Poinsettia","toxic","Mild mouth irritation, vomiting","poinsettia"],
+["Aglaonema (Chinese evergreen)","toxic","Mouth irritation, vomiting","aglaonema chinese evergreen"],
+["Caladium","toxic","Mouth irritation, vomiting","caladium elephant ear"],
+["Fiddle leaf / weeping fig","toxic","Mouth and skin irritation","fiddle leaf fig ficus weeping fig ficus lyrata"],
+["Rubber plant (Ficus elastica)","toxic","Mouth and skin irritation","rubber plant rubber tree ficus elastica"],
+["Bird of paradise","toxic","Mild nausea, vomiting","bird of paradise strelitzia"],
+["Croton","toxic","Vomiting, mouth irritation","croton"],
+["Amaryllis","toxic","Vomiting, drooling, tremors","amaryllis"],
+["Eucalyptus","toxic","Vomiting, drooling, weakness","eucalyptus"],
+["Lavender","toxic","Nausea, vomiting","lavender"],
+["Mint","toxic","Vomiting, diarrhea (large amounts)","mint peppermint spearmint"],
+["Tomato plant","toxic","Drooling, upset stomach","tomato plant"],
+["Spider plant","safe","Non-toxic. Can cause a little vomiting if lots is eaten","spider plant chlorophytum"],
+["Boston fern","safe","Non-toxic","boston fern fern"],
+["Areca palm","safe","Non-toxic","areca palm butterfly palm"],
+["Parlor palm","safe","Non-toxic","parlor palm parlour palm chamaedorea"],
+["Calathea / prayer plant","safe","Non-toxic","calathea prayer plant maranta"],
+["African violet","safe","Non-toxic","african violet"],
+["Orchid (moth orchid)","safe","Non-toxic","orchid phalaenopsis"],
+["Peperomia (baby rubber plant)","safe","Non-toxic","peperomia baby rubber plant"],
+["Chinese money plant","safe","Non-toxic","chinese money plant pilea"],
+["Money tree","safe","Non-toxic","money tree pachira"],
+["Haworthia","safe","Non-toxic","haworthia zebra"],
+["Ponytail palm","safe","Non-toxic","ponytail palm beaucarnea"],
+["Christmas cactus","safe","Non-toxic","christmas cactus easter cactus schlumbergera"],
+["Bromeliad","safe","Non-toxic","bromeliad"],
+["Cast iron plant","safe","Non-toxic","cast iron plant aspidistra"],
+["Hoya (wax plant)","safe","Non-toxic","hoya wax plant"],
+["Polka dot plant","safe","Non-toxic","polka dot plant hypoestes"],
+["Basil / rosemary","safe","Non-toxic","basil rosemary"],
+["Cat grass / catnip","safe","Non-toxic. Grass often comes back up, which is normal","cat grass catnip wheatgrass oat grass"]
+];
+const LVL={danger:"Dangerous: vet now",toxic:"Toxic: mild to moderate",safe:"Non-toxic",unk:"Not in list"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const form=$("#f");
+for(const el of document.querySelectorAll(".chips[data-g]")){
+  const g=el.dataset.g,one=el.hasAttribute("data-one");
+  el.innerHTML=G[g].map(([v,l])=>`<label><input type="${one?"radio":"checkbox"}" name="${g}" value="${v}"><span>${l}</span></label>`).join("");
+}
+$("#plantList").innerHTML=P.map(p=>`<option value="${esc(p[0])}">`).join("");
+$("#ptable").innerHTML=["danger","toxic","safe"].flatMap(l=>P.filter(p=>p[1]==l).map(p=>`<tr><td>${esc(p[0])}</td><td><span class="t-${l}" style="padding:2px 8px;border-radius:8px;font-weight:700">${LVL[l]}</span></td><td>${esc(p[2])}</td></tr>`)).join("");
+
+let plants=[];
+function findPlant(q){
+  q=q.toLowerCase().trim(); if(!q) return null;
+  let best=null,bl=0;
+  for(const p of P){
+    if(p[0].toLowerCase()==q) return p;
+    // match longest alias phrase contained in query
+    const phrases=p[3].split(" ").reduce((acc,w,i,arr)=>{for(let j=i+1;j<=Math.min(arr.length,i+4);j++)acc.push(arr.slice(i,j).join(" "));return acc},[]);
+    for(const ph of phrases){ if(ph.length>2 && (q==ph || q.includes(ph) && ph.length>=4) && ph.length>bl){best=p;bl=ph.length} }
+  }
+  return best;
+}
+function addPlant(name){
+  name=String(name).trim().slice(0,60); if(!name) return;
+  if(plants.some(x=>x.name.toLowerCase()==name.toLowerCase())) return;
+  const p=findPlant(name);
+  plants.push({name,match:p?p[0]:null,lvl:p?p[1]:"unk",note:p?p[2]:"Check the ASPCA list"});
+  renderPlants(); update();
+}
+function renderPlants(){
+  $("#plants").innerHTML=plants.map((p,i)=>`<span class="t-${p.lvl}" title="${esc(p.note)}">${esc(p.name)}${p.match&&p.match.toLowerCase()!=p.name.toLowerCase()?" ("+esc(p.match)+")":""}: ${LVL[p.lvl]}<button type="button" data-rm="${i}" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join("");
+}
+$("#plants").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){plants.splice(+b.dataset.rm,1);renderPlants();update()}});
+$("#addPlant").onclick=()=>{for(const n of $("#plant").value.split(","))addPlant(n);$("#plant").value=""};
+$("#plant").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();$("#addPlant").click()}});
+
+function state(){
+  const s={};for(const g in G)s[g]=new Set([...form.querySelectorAll(`[name=${g}]:checked`)].map(i=>i.value));
+  const br=$("#breed").value;s.breed=br;s.longB=["dlh","persian","himalayan","mainecoon","ragdoll","norwegian","siberian","balinese"].includes(br)?1:0;s.sens=["siamese","oriental","balinese","burmese"].includes(br)?1:0;s.hairless=br=="sphynx";
+  s.has=(g,v)=>s[g].has(v);return s;
+}
+// keyword hints from the free-text description (works without Claude)
+const KW=[["food",/kibble|food|undigested|whole|chunks/],["hair",/hair ?ball|fur ?ball|\bfur\b|\bhair\b(?! ?tie)/],["foam",/foam|white|clear|frothy/],["bile",/yellow|green|bile/],["grass",/grass|leaf|leaves|plant/],["blood",/blood|\bred\b|coffee/],["brown",/poop|fecal|faeces|feces/],["object",/string|thread|ribbon|hair tie|rubber band|plastic|tinsel/],["worms",/worm/]];
+$("#desc").addEventListener("change",()=>{const t=$("#desc").value.toLowerCase();for(const [v,re] of KW){if(re.test(t)&&!(v=="blood"&&/no blood/.test(t)))setChip("look",v,true)}update()});
+function setChip(g,v,on){const i=form.querySelector(`[name=${g}][value="${v}"]`);if(i)i.checked=on}
+
+const CAUSES=[
+{id:"fast",t:"Ate too fast or too much",d:"Common \"scarf and barf\": food comes back up whole, soon after eating.",
+ s:x=>3*x.has("when","soon")+3*x.has("look","food")+3*x.has("habit","fast")+2*x.has("habit","big")+1*x.has("habit","multi")+1*x.has("habit","play")+1*x.has("diet","kibble"),
+ tips:["Use a slow feeder or puzzle feeder","Split food into 3 to 4 small meals","Feed competing pets apart","Skip play for 20 minutes after meals"]},
+{id:"hair",t:"Hairballs",d:"Swallowed fur from grooming builds up in the stomach.",
+ s:x=>x.hairless&&!x.has("look","hair")?0:4*x.has("look","hair")+2*Math.max(x.has("coat","long"),x.longB)+2*x.has("coat","groom")+(x.has("look","hair")&&x.has("freq","chronic")?1:0),
+ tips:["Brush daily, more in shedding season","Try a hairball-control food or gel","More than 1 or 2 hairballs a month is worth a vet check"]},
+{id:"empty",t:"Empty stomach (bile)",d:"Yellow or foamy vomit when the stomach has been empty too long.",
+ s:x=>3*x.has("look","bile")+2*x.has("look","foam")+3*x.has("when","empty")+1*x.has("habit","big"),
+ tips:["Add a small late-night meal","A timed feeder can give an early-morning snack"]},
+{id:"diet",t:"Food change or food intolerance",d:"A sudden switch, rich treats, or a food that doesn't agree with them.",
+ s:x=>3*x.has("habit","change")+2*x.has("habit","treats")+2*x.has("sx","diar")+1*x.has("diet","raw")+(x.has("freq","chronic")?1:0)+1*x.sens+1*x.has("age","kitten"),
+ tips:["Switch foods slowly over 7 to 10 days","Cut back treats to under 10% of food","Ongoing issues: ask your vet about an elimination diet"]},
+{id:"human",t:"Human food upset",d:"Cats are lactose intolerant, and fatty food can trigger pancreatitis.",
+ s:x=>3*x.has("human","dairy")+3*x.has("human","fatty")+2*x.has("human","spicy")+2*x.has("human","otherh")+4*x.has("human","onion")+4*x.has("human","choc")+4*x.has("human","grapes"),
+ tips:["Stop human food for now","Onion, garlic, chocolate and grapes are toxic: call your vet"]},
+{id:"plant",t:"Ate a plant",d:"Chewing plants or grass often leads to vomiting; some plants are poisonous.",
+ s:x=>3*x.has("look","grass")+3*x.toxic+6*x.danger+(x.has("sx","drool")&&(x.toxic||x.danger)?2:0),
+ tips:["Move toxic plants out of reach or out of the home","Offer cat grass instead","Ate a lily or other dangerous plant: vet now"]},
+{id:"object",t:"Swallowed an object",d:"String, hair ties or toy pieces can block the gut. This is an emergency.",
+ s:x=>5*x.has("look","object")+2*x.has("life","string")+2*x.has("freq","many")+2*x.has("sx","belly")+1*x.has("sx","noeat")+1*x.has("age","kitten")*x.has("life","string"),
+ tips:["Never pull string out of the mouth or bottom","Go to the vet now"]},
+{id:"ill",t:"An underlying illness (kidney, thyroid, diabetes)",d:"Drinking more, weight loss and repeated vomiting together, especially in older cats.",
+ s:x=>3*x.has("water","more")+2*x.has("age","senior")+2*x.has("sx","weight")+2*x.has("freq","chronic")+1*x.has("sx","leth"),
+ tips:["Book a vet visit for bloodwork and a urine test","Note how much they drink and eat for a few days"]},
+{id:"ibd",t:"Ongoing gut inflammation (IBD) or lymphoma",d:"Weeks of on-and-off vomiting, sometimes with diarrhea or weight loss. More common in seniors and Siamese-type breeds.",
+ s:x=>3*x.has("freq","chronic")+2*x.has("sx","diar")+2*x.has("sx","weight")+2*x.has("age","senior")+2*x.sens,
+ tips:["Vomiting more than once a week is not normal: see your vet","Keep a log of dates, what it looked like and what they ate"]},
+{id:"para",t:"Worms or parasites",d:"More likely in kittens and cats that go outside.",
+ s:x=>5*x.has("look","worms")+2*x.has("age","kitten")+1*x.has("life","outdoor")+1*x.has("sx","diar"),
+ tips:["Ask your vet about deworming","Bring a stool sample to the visit"]},
+{id:"stress",t:"Stress",d:"Moves, new pets or schedule changes can upset the stomach.",
+ s:x=>3*x.has("life","stress"),tips:["Keep routines steady","Give hiding spots and quiet feeding places"]},
+{id:"med",t:"Medicine side effect",d:"Some medicines upset the stomach.",
+ s:x=>3*x.has("life","med"),tips:["Call your vet before stopping any medicine"]},
+{id:"dehyd",t:"Dehydration risk",d:"Vomiting plus drinking less can dry them out fast.",
+ s:x=>3*x.has("water","less")+(x.has("water","less")&&(x.has("freq","many")||x.has("sx","waterup"))?3:0)+1*x.has("diet","kibble")*x.has("water","less"),
+ tips:["Add wet food or water to meals","Try a water fountain","Not drinking at all for a day: see a vet"]}
+];
+
+function flags(x){
+  const f=[];
+  if(x.has("look","blood"))f.push("Blood or coffee-ground look in the vomit");
+  if(x.has("look","brown"))f.push("Brown vomit that smells like poop can mean a blockage");
+  if(x.has("look","object")||(x.has("life","string")&&x.has("freq","many")))f.push("Possible swallowed object");
+  if(x.has("freq","many"))f.push("Vomiting 3+ times in 24 hours");
+  if(x.has("sx","waterup"))f.push("Can't keep water down");
+  if(x.has("sx","leth"))f.push("Tired, weak or hiding");
+  if(x.has("sx","noeat"))f.push("Not eating for 24+ hours (risk of liver problems in cats)");
+  if(x.has("sx","pee"))f.push("Straining to pee can be a blocked bladder, an emergency, especially in male cats");
+  if(x.has("sx","belly"))f.push("Painful or swollen belly");
+  if(x.has("human","onion"))f.push("Onion, garlic or chives are toxic to cats");
+  if(x.has("human","choc"))f.push("Chocolate is toxic to cats");
+  if(x.has("human","grapes"))f.push("Grapes or raisins may harm the kidneys");
+  for(const p of plants.filter(p=>p.lvl=="danger"))f.push(`${p.match||p.name} in the home: ${p.note.toLowerCase()}`);
+  if(x.has("sx","drool")&&plants.some(p=>p.lvl=="toxic"))f.push("Drooling with toxic plants around: they may have chewed one");
+  if(x.has("age","kitten")&&(x.has("freq","few")||x.has("freq","many")))f.push("Repeated vomiting in a kitten");
+  if(x.has("age","senior")&&(x.has("freq","many")||x.has("freq","chronic")||x.has("sx","weight")))f.push("Repeated vomiting or weight loss in a senior cat: kidney, thyroid or gut disease is more likely at this age");
+  return f;
+}
+
+function update(){
+  const x=state();
+  x.toxic=plants.some(p=>p.lvl=="toxic")?1:0;x.danger=plants.some(p=>p.lvl=="danger")?1:0;
+  const fl=flags(x);
+  $("#urgent").innerHTML=$("#urgent2").innerHTML=fl.length?`<div class="urgent" role="alert"><h3>Call a vet now</h3><ul>${fl.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p style="margin:8px 0 0;font-size:15px">ASPCA Poison Control: (888) 426-4435 · <a href="#vet" style="color:inherit;font-weight:800">Find an emergency vet</a></p></div>`:"";
+  const r=CAUSES.map(c=>({...c,v:c.s(x)})).filter(c=>c.v>0).sort((a,b)=>b.v-a.v);
+  if(!r.length){$("#causes").innerHTML=`<p class="empty">Start tapping answers on the left (or above) and causes will appear here.</p>`;return}
+  const max=Math.max(8,r[0].v);
+  $("#causes").innerHTML=r.slice(0,6).map((c,i)=>{const pct=Math.round(Math.min(100,c.v/max*100));const lab=pct>=70?"Strong match":pct>=35?"Possible":"Less likely";
+    return `<div class="cause"><div class="ch"><span>${c.t}</span><small>${lab}</small></div><div class="meter"><i style="width:${pct}%"></i></div><p>${c.d}</p>${i<3?`<ul>${c.tips.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}</div>`}).join("");
+  save();
+}
+const BNOTE={dlh:"Long coat: more hairballs. Brush often.",persian:"Long coat: more hairballs. Flat-faced cats can also swallow air while eating.",himalayan:"Long coat: more hairballs. Flat-faced cats can also swallow air while eating.",mainecoon:"Long coat: more hairballs. Brush often.",ragdoll:"Long coat: more hairballs. Brush often.",norwegian:"Thick double coat: more hairballs, especially when shedding.",siberian:"Thick double coat: more hairballs, especially when shedding.",siamese:"Siamese-type cats are more prone to sensitive stomachs, IBD and gut lymphoma. Repeated vomiting is worth a vet check sooner.",oriental:"Oriental cats are more prone to sensitive stomachs, IBD and gut lymphoma. Repeated vomiting is worth a vet check sooner.",balinese:"Long coat plus a Siamese background: more hairballs, and more prone to sensitive stomachs and IBD.",burmese:"Burmese cats can be more prone to sensitive stomachs. Watch for patterns.",sphynx:"Hairless, so hairballs are very unlikely. Look at other causes."};
+function breedNote(){$("#breedNote").textContent=BNOTE[$("#breed").value]||""}
+form.addEventListener("change",()=>{breedNote();update()});
+
+// copy summary
+$("#copy").onclick=async()=>{
+  const st=stats();const lines=["Cat vomiting summary",...summaryLines()];
+  if(entries.length)lines.push(`Log: ${st.d7} in last 7 days, ${st.d30} in last 30 days; dates: ${entries.slice(0,10).map(e=>fmt(e.t)).join("; ")}`);
+  try{await navigator.clipboard.writeText(lines.join("\n"));$("#copied").textContent="Copied"}catch{$("#copied").textContent="Copy blocked here"}
+};
+$("#startOver").onclick=()=>{HTMLFormElement.prototype.reset.call(form);$("#desc").value="";$("#copied").textContent="";$("#breedNote").textContent="";for(const b of document.querySelectorAll("#gcards [data-g]"))b.textContent="This matches mine";plants=[];renderPlants();$("#aiOut").textContent="";clearPhoto();try{localStorage.removeItem("vomitchk")}catch{};update()};
+
+// remember answers in this browser
+function save(){try{const x=state();const o={breed:$("#breed").value,desc:$("#desc").value,plants:plants.map(p=>p.name)};for(const g in G)o[g]=[...x[g]];localStorage.setItem("vomitchk",JSON.stringify(o))}catch{}}
+function load(){try{const o=JSON.parse(localStorage.getItem("vomitchk")||"null");if(!o)return;$("#desc").value=o.desc||"";if(o.breed&&$("#breed").querySelector(`option[value="${String(o.breed).replace(/[^a-z]/g,"")}"]`))$("#breed").value=o.breed;breedNote();for(const g in G)for(const v of o[g]||[])setChip(g,v,true);for(const n of o.plants||[])addPlant(n)}catch{}}
+$("#desc").addEventListener("input",save);
+
+// photo
+let photo=null;
+function setPhoto(f){if(!f||!f.type.startsWith("image/"))return;photo=f;const u=URL.createObjectURL(f);$("#prev").src=u;$("#prev").hidden=false}
+function clearPhoto(){photo=null;$("#prev").hidden=true;$("#prev").removeAttribute("src")}
+$("#pick").onclick=()=>$("#file").click();
+$("#file").onchange=e=>setPhoto(e.target.files[0]);
+const dz=$("#drop");
+dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});
+dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");setPhoto(e.dataTransfer.files[0])});
+
+// Claude analysis (optional)
+(async()=>{
+  const sample=window.claude?await window.claude.use("sample").catch(()=>null):null;
+  if(!sample){$("#photoHint").textContent=window.claude?"Photo analysis isn't available here. Use the photo as a reference and tap what matches below.":"Use the photo as a reference and tap what matches below, or compare it with the vomit guide.";return}
+  const lim=await sample.limits().catch(()=>null);const canImg=!!lim?.images;
+  if(!canImg)$("#photoHint").textContent="Photo analysis isn't available in this view. Describe it in words instead.";
+  const ai=$("#ai"),stop=$("#stop"),out=$("#aiOut");ai.hidden=false;let ctl;
+  stop.onclick=()=>ctl?.abort();
+  ai.onclick=async()=>{
+    const desc=$("#desc").value.trim().slice(0,2000);
+    if(!desc&&!(photo&&canImg)){out.textContent="Add a description or a photo first.";return}
+    ctl=new AbortController();ai.disabled=true;stop.hidden=false;out.textContent="Looking…";
+    const ids=G.look.map(o=>`${o[0]} = ${o[1]}`).join("; ");
+    const prompt=`You help cat owners describe vomit for a symptom checker. You are not a vet; never diagnose.
+${photo&&canImg?"The attached image is a photo of cat vomit.":""}
+Owner's description: ${desc||"(none)"}
+Reply with only JSON: {"look": [ids from this list that clearly apply: ${ids}], "plants": [names of any house plants mentioned], "summary": "2 short sentences in plain words on what you see and what it most often means", "urgent": true|false, "urgent_reason": "short reason or empty"}.
+Set urgent true for blood, coffee-ground look, foreign objects, worms in a kitten, or lily mention. If the photo is not cat vomit, say so in summary and return empty lists.`;
+    try{
+      const opts={signal:ctl.signal,modelTier:"default"};if(photo&&canImg)opts.images=[photo];
+      const j=await sample.json(prompt,opts);
+      for(const v of Array.isArray(j?.look)?j.look:[])if(G.look.some(o=>o[0]==v))setChip("look",v,true);
+      for(const n of Array.isArray(j?.plants)?j.plants.slice(0,10):[])addPlant(String(n));
+      out.textContent=(j?.urgent?"⚠ "+(j.urgent_reason?String(j.urgent_reason)+". ":"")+"Please call your vet now.\n":"")+String(j?.summary||"")+"\n(Matches were ticked below. Check they look right.)";
+      update();
+    }catch(e){
+      const m={cancelled:"",not_granted:"Claude access was declined. Tap what matches below instead.",rate_limited:"Too many requests. Try again in a bit.",image_rejected:"That image couldn't be read. Try a JPEG or PNG.",invalid_json:"Couldn't read the answer. Try again.",refused:"Claude couldn't help with this one. Tap what matches below."};
+      out.textContent=e?.code in m?m[e.code]:"Something went wrong. Try again.";
+      if(e?.code=="not_granted"||e?.code=="sampling_disabled")ai.hidden=true;
+    }finally{ai.disabled=false;stop.hidden=true}
+  };
+})();
+
+// ---------- Vomit log ----------
+const DAY=864e5;
+let entries=[],logMode="loading",col=null,LKEY="vomitlog";
+const pad=n=>String(n).padStart(2,"0");
+const localDT=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmt=t=>new Date(t).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+$("#llook").innerHTML=G.look.map(([v,l])=>`<label><input type="checkbox" name="llook" value="${v}"><span>${l}</span></label>`).join("");
+$("#lt").value=localDT(new Date());
+const clean=e=>({id:String(e.id),t:Number(e.t)||0,look:(Array.isArray(e.look)?e.look:[]).filter(v=>G.look.some(o=>o[0]==v)),note:String(e.note||"").slice(0,300)});
+function readLocal(){try{return (JSON.parse(localStorage.getItem(LKEY)||"[]")||[]).map(clean)}catch{return []}}
+function writeLocal(){try{localStorage.setItem(LKEY,JSON.stringify(entries))}catch{}}
+function sortE(){entries.sort((a,b)=>b.t-a.t)}
+async function addEntry(e){
+  e=clean({...e,id:e.id||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6))});
+  if(logMode=="db"){const {id,...body}=e;await col.doc(id).set(body)}
+  else{entries.push(e);sortE();writeLocal();renderLog()}
+  return e;
+}
+async function delEntry(id){
+  if(logMode=="db")await col.doc(id).delete();
+  else{entries=entries.filter(x=>x.id!=id);writeLocal();renderLog()}
+}
+function stats(){
+  const now=Date.now(),c=(a,b)=>entries.filter(e=>e.t>now-b*DAY&&e.t<=now-a*DAY).length;
+  const d1=c(0,1),d7=c(0,7),d30=c(0,30),prior=c(7,63);
+  const first=entries.length?Math.min(...entries.map(e=>e.t)):now;
+  const weeksPrior=Math.max(1,Math.min(8,(now-7*DAY-first)/(7*DAY)));
+  const base=prior/weeksPrior;
+  return {d1,d7,d30,base,hasHistory:now-first>14*DAY};
+}
+function renderLog(){
+  const s=stats();
+  $("#s7").textContent=s.d7;$("#s30").textContent=s.d30;$("#sAvg").textContent=s.hasHistory?(Math.round(s.base*10)/10):"–";
+  let tr="";
+  if(!entries.length)tr="";
+  else if(s.d1>=3)tr=`<div class="trend red" role="alert">3 or more times in the last 24 hours<small>That's a vet visit today. Bring this log.</small></div>`;
+  else if(s.d7>=3&&(!s.hasHistory||s.d7>=2*s.base+1))tr=`<div class="trend amb">It's getting more frequent<small>${s.d7} times this week${s.hasHistory?`, compared with about ${Math.round(s.base*10)/10} a week before`:""}. Book a vet visit and bring this log.</small></div>`;
+  else if(s.d30>=4)tr=`<div class="trend amb">About once a week or more this month<small>Regular vomiting isn't normal for cats, even hairballs. Worth a vet check.</small></div>`;
+  else tr=`<div class="trend ok">No sudden change<small>Keep logging, even the small ones.</small></div>`;
+  $("#trend").innerHTML=tr;
+  // weekly bars
+  const now=new Date(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime();
+  const wk=[...Array(12)].map((_,i)=>{const b=end-(12-i)*7*DAY,e=b+7*DAY;return {b,n:entries.filter(x=>x.t>=b&&x.t<e).length}});
+  const mx=Math.max(3,...wk.map(w=>w.n));
+  $("#bars").innerHTML=wk.map(w=>`<div title="${w.n} in week of ${new Date(w.b).toLocaleDateString(undefined,{month:"short",day:"numeric"})}">${w.n?`<em>${w.n}</em>`:""}<i class="${w.n?w.n>=3?"hi":"":"z"}" style="height:${w.n?Math.max(6,w.n/mx*100):3}%"></i></div>`).join("");
+  $("#bl").innerHTML=wk.map(w=>`<span>${new Date(w.b).toLocaleDateString(undefined,{month:"numeric",day:"numeric"})}</span>`).join("");
+  // list
+  if(logMode=="loading"&&!entries.length)return;
+  $("#ents").innerHTML=entries.length?entries.slice(0,200).map(e=>`<div class="ent"><div><time>${esc(fmt(e.t))}</time><div class="lk">${esc(e.look.map(v=>G.look.find(o=>o[0]==v)[1]).join(", ")||"No details")}</div></div><button type="button" data-del="${esc(e.id)}">Delete</button>${e.note?`<p>${esc(e.note)}</p>`:""}</div>`).join(""):
+  `<div class="emptyLog"><img src="cat.jpg" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:14px;flex:none"><p>Nothing logged yet. Hopefully it stays that way!</p></div>`;
+}
+let lastDeleted=null,tTimer;
+function toast(msg,undo){$("#tmsg").textContent=msg;$("#undo").hidden=!undo;$("#toast").hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$("#toast").hidden=true,6000)}
+$("#undo").onclick=async()=>{if(lastDeleted){await addEntry(lastDeleted).catch(()=>{});lastDeleted=null}$("#toast").hidden=true};
+$("#ents").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;const x=entries.find(v=>v.id==b.dataset.del);if(!x)return;
+  try{await delEntry(x.id);lastDeleted=x;toast("Entry deleted",true)}catch{toast("Couldn't delete. Try again.")}});
+$("#lf").addEventListener("submit",async e=>{e.preventDefault();
+  const t=new Date($("#lt").value).getTime();if(!t){$("#lmsg").textContent="Pick a date and time.";return}
+  if(t>Date.now()+5*60e3){$("#lmsg").textContent="That time is in the future.";return}
+  const look=[...document.querySelectorAll("[name=llook]:checked")].map(i=>i.value);
+  try{await addEntry({t,look,note:$("#ln").value.trim()});$("#lmsg").textContent="Saved";$("#ln").value="";for(const i of document.querySelectorAll("[name=llook]"))i.checked=false;$("#lt").value=localDT(new Date())}
+  catch(err){$("#lmsg").textContent=err?.code=="quota_exceeded"?"Log is full. Delete old entries.":"Couldn't save. Try again."}
+});
+$("#logThis").onclick=async()=>{
+  const look=[...state().look];
+  try{await addEntry({t:Date.now(),look,note:$("#desc").value.trim().slice(0,300)});toast("Added to your log (time: now). Edit by deleting and re-adding.")}
+  catch{toast("Couldn't save to log.")}
+  $("#log").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+};
+(async()=>{
+  let db=null,uid=null;
+  try{db=window.claude?await window.claude.use("db"):null;const u=window.claude?await window.claude.use("user"):null;uid=u?await u.id():null}catch{}
+  if(!db||!uid){logMode="local";entries=readLocal();sortE();$("#logWhere").textContent=window.claude?"Saved in this browser only. Open this page while signed in to Claude to keep it in your account.":"Saved in this browser only, on this device.";renderLog();return}
+  logMode="db";$("#logWhere").textContent="Saved privately to your Claude account, so it's there on any device. Only you can see it.";
+  col=db.doc("data/users/"+uid+"/log").collection("entries");
+  const tm=setTimeout(()=>{$("#ents").innerHTML=`<p class="empty">Can't reach your saved log yet. Check your connection.</p>`},10000);
+  col.orderBy("t","desc").limit(1000).onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);entries=snap.docs.map(d=>clean({id:d.id,...d.data()}));renderLog()},
+    err=>{clearTimeout(tm);logMode="local";entries=readLocal();sortE();$("#logWhere").textContent="Couldn't reach your account. Saving in this browser for now.";renderLog()});
+})();
+renderLog();
+
+// ---------- Vomit type guide ----------
+const PUD=(c,extra)=>`<svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="72" rx="50" ry="5" fill="#000" opacity=".12"/><path d="M14 56c-6-14 10-26 26-22 8-14 34-14 42-2 16-4 30 8 24 22-4 10-20 12-46 12S18 66 14 56z" fill="${c}" opacity=".85"/>${extra}</svg>`;
+const GUIDE=[
+{id:"food",n:"Undigested food",lvl:"ok",pic:PUD("#e9cfa6",[[38,48],[52,42],[66,50],[78,44],[48,56],[86,54],[62,40]].map(([x,y])=>`<rect x="${x}" y="${y}" width="9" height="8" rx="3" fill="#8a5a2b"/>`).join("")),
+ m:"Ate too fast or too much. Whole food in a tube shape right after eating is usually regurgitation, not true vomiting.",d:"Slow feeder, smaller meals. See a vet if it happens daily or they lose weight."},
+{id:"hair",n:"Hairball",lvl:"watch",pic:PUD("#d9cdb8",`<rect x="34" y="40" width="54" height="15" rx="7.5" fill="#4b4038"/><path d="M42 42l4 11M52 41l4 13M62 41l4 13M72 41l4 13M80 42l3 11" stroke="#7a6a5c" stroke-width="2"/>`),
+ m:"Swallowed fur from grooming. A tube of matted hair, often with a little liquid.",d:"Normal up to 1 or 2 a month. Brush often. See a vet if they retch with nothing coming up, are constipated, or it's frequent."},
+{id:"foam",n:"White or clear foam",lvl:"watch",pic:PUD("#cfdde8",[[40,46,6],[52,42,5],[63,48,7],[76,44,5],[86,50,6],[48,54,4],[70,55,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#9fb3c0" stroke-width="1.5"/>`).join("")),
+ m:"An empty or irritated stomach, or a hairball on its way. Clear liquid can also be water drunk too fast.",d:"Try smaller, more frequent meals. See a vet if it's repeated, or with lethargy or not eating."},
+{id:"bile",n:"Yellow or green liquid",lvl:"watch",pic:PUD("#d8c43a",`<path d="M36 46c10-6 30-6 44 0" stroke="#fff6a8" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`),
+ m:"Bile. Usually the stomach was empty too long, often in the early morning.",d:"Add a small late-night meal. See a vet if it's frequent or they stop eating."},
+{id:"grass",n:"Grass or plant bits",lvl:"ok",pic:PUD("#e6e4cf",`<path d="M36 52l14-12M48 56l10-16M62 52l16-10M74 56l12-12M56 46l-6-8" stroke="#3f8f3a" stroke-width="3.5" stroke-linecap="round"/>`),
+ m:"They chewed grass or a plant. Grass often comes back up and is usually harmless.",d:"Find out which plant. If it's toxic (lilies above all), call poison control or a vet now."},
+{id:"blood",n:"Blood or coffee grounds",lvl:"vet",pic:PUD("#f0c8c0",`<path d="M36 46c12 4 18-6 30 0s16 2 22-2" stroke="#c0392b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`+[[44,54],[58,52],[70,56],[82,50],[52,44],[76,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#4a2a1a"/>`).join("")),
+ m:"Red streaks can mean bleeding in the mouth, throat or stomach. Dark coffee-ground specks are digested blood, possibly an ulcer.",d:"See a vet now. Take a photo to show them."},
+{id:"brown",n:"Brown, smells like poop",lvl:"vet",pic:PUD("#7a5230",`<path d="M40 48q8-6 16 0t16 0 16 0" stroke="#5a3a1e" stroke-width="3" fill="none"/>`),
+ m:"Brown vomit is often just digested food. But a poop smell can mean a blockage in the gut.",d:"If it smells like poop, see a vet now."},
+{id:"object",n:"String, plastic or toy bits",lvl:"vet",pic:PUD("#e9dcc8",`<path d="M26 50c10-14 18 8 28-4s16 10 26-2 14 6 18 0" stroke="#d6127e" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="66" y="52" width="10" height="7" rx="2" fill="#4aa8e0" transform="rotate(-15 71 55)"/>`),
+ m:"Swallowed objects can block or cut the gut. String is especially dangerous.",d:"Never pull string out of the mouth or bottom. See a vet now."},
+{id:"worms",n:"Worms",lvl:"soon",pic:PUD("#ece3cf",`<path d="M34 48c8-8 14 8 22 0s14 8 22 0M40 56c8-6 12 6 20 0s12 6 20 0" stroke="#f7f3e8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M34 48c8-8 14 8 22 0s14 8 22 0M40 56c8-6 12 6 20 0s12 6 20 0" stroke="#bfae8e" stroke-width="1" fill="none"/>`),
+ m:"Usually roundworms, which look like spaghetti. Common in kittens and outdoor cats.",d:"See a vet soon for deworming. Bring a sample in a bag."}
+];
+const BADGE={ok:["Usually OK","t-safe"],watch:["Watch it","t-toxic"],soon:["Vet soon","t-toxic"],vet:["Vet NOW","t-danger"]};
+const TOP=["hair","food","foam"];GUIDE.sort((a,b)=>(TOP.includes(b.id)-TOP.includes(a.id))||TOP.indexOf(a.id)-TOP.indexOf(b.id));
+$("#gcards").innerHTML=GUIDE.map((g,i)=>`<article class="gc${i>2?" more":""}"><div class="gpic">${g.pic}</div><div class="gb"><div class="gh"><h3>${g.n}</h3><span class="badge ${BADGE[g.lvl][1]}">${BADGE[g.lvl][0]}</span></div><p><b>Usually means:</b> ${g.m}</p><p><b>What to do:</b> ${g.d}</p><button type="button" data-g="${g.id}">This matches mine</button></div></article>`).join("");
+$("#gmore").textContent=`See all ${GUIDE.length} types`;
+$("#gmore").onclick=()=>{const open=$("#gcards").classList.toggle("open");$("#gmore").textContent=open?"Show less":`See all ${GUIDE.length} types`;$("#gmore").setAttribute("aria-expanded",open);if(!open)$("#guide").scrollIntoView()};
+$("#gcards").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;setChip("look",b.dataset.g,true);update();b.textContent="Added to the checker ✓";$("#check").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+
+// ---------- Vet near me ----------
+function vetLinks(loc){
+  let g,ga,a;
+  if(loc&&loc.lat!=null){const ll=loc.lat.toFixed(4)+","+loc.lng.toFixed(4);
+    g=`https://www.google.com/maps/search/emergency+veterinarian/@${ll},12z`;ga=`https://www.google.com/maps/search/veterinarian/@${ll},13z`;a=`https://maps.apple.com/?q=emergency+vet&sll=${ll}`;}
+  else{const q=loc&&loc.text?encodeURIComponent(loc.text.slice(0,80)):"";const near=q?"+near+"+q:"+near+me";
+    g=`https://www.google.com/maps/search/?api=1&query=emergency+vet${near}`;ga=`https://www.google.com/maps/search/?api=1&query=vet${near}`;a=`https://maps.apple.com/?q=emergency+vet${q?"&near="+q:""}`;}
+  $("#vg").href=g;$("#va").href=ga;$("#vap").href=a;
+}
+vetLinks(null);
+$("#vloc").onclick=()=>{
+  const m=$("#vmsg");
+  if(!navigator.geolocation){m.textContent="Location isn't available here. Type your city or ZIP instead.";return}
+  m.textContent="Finding you…";
+  try{navigator.geolocation.getCurrentPosition(p=>{vetLinks({lat:p.coords.latitude,lng:p.coords.longitude});m.textContent="Done. The links below now search around you."},
+    ()=>{m.textContent="Location isn't available here. Type your city or ZIP instead."},{timeout:10000,maximumAge:600000})}
+  catch{m.textContent="Location isn't available here. Type your city or ZIP instead."}
+};
+$("#vform").addEventListener("submit",e=>{e.preventDefault();const t=$("#vzip").value.trim();vetLinks(t?{text:t}:null);$("#vmsg").textContent=t?"The links below now search near "+t+".":"";});
+
+// ---------- Vet report (PDF) ----------
+function summaryLines(){
+  const x=state();const lines=[];
+  if($("#desc").value.trim())lines.push("Description: "+$("#desc").value.trim());
+  for(const g in G){const v=[...x[g]].map(k=>G[g].find(o=>o[0]==k)[1]);if(v.length)lines.push(form.querySelector(`[data-g=${g}]`).closest("fieldset").querySelector("legend").textContent+": "+v.join(", "))}
+  if($("#breed").value)lines.push("Breed: "+$("#breed").selectedOptions[0].textContent);
+  if(plants.length)lines.push("Plants at home: "+plants.map(p=>`${p.name} (${LVL[p.lvl]})`).join(", "));
+  const fl=flags(x);if(fl.length)lines.push("Red flags: "+fl.join("; "));
+  return lines;
+}
+try{$("#catName").value=localStorage.getItem("vomitcat")||""}catch{}
+$("#catName").addEventListener("input",()=>{try{localStorage.setItem("vomitcat",$("#catName").value)}catch{}});
+function loadJsPDF(){return window.jspdf?Promise.resolve(window.jspdf):new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>window.jspdf?res(window.jspdf):rej();s.onerror=rej;document.head.appendChild(s)})}
+const L1=s=>String(s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[^\x20-\x7E -ÿ\n]/g,"");
+function reportText(){
+  const st=stats(),name=$("#catName").value.trim(),now=Date.now();
+  const d90=entries.filter(e=>e.t>now-90*DAY).length;
+  const out=[`Vomit log${name?" for "+name:""}`,`Made ${new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})}`,"",
+   `Last 24 hours: ${st.d1}   Last 7 days: ${st.d7}   Last 30 days: ${st.d30}   Last 90 days: ${d90}`,
+   st.hasHistory?`Usual before this week: about ${Math.round(st.base*10)/10} per week`:"Not enough history yet for a usual rate",
+   `Trend: ${$("#trend").textContent.trim()||"No entries yet"}`,""];
+  return out;
+}
+async function makePDF(){
+  const {jsPDF}=await loadJsPDF();const doc=new jsPDF({unit:"pt",format:"letter"});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=48;let y=M;
+  const line=(t,o={})=>{doc.setFont("helvetica",o.b?"bold":"normal");doc.setFontSize(o.s||11);for(const l of doc.splitTextToSize(L1(t),W-2*M-(o.i||0))){if(y>H-M){doc.addPage();y=M}doc.text(l,M+(o.i||0),y);y+=(o.s||11)*1.4}};
+  const head=reportText();line(head[0],{b:1,s:20});y+=4;line(head[1],{s:10});y+=8;for(const t of head.slice(3,6))line(t);y+=10;
+  // weekly counts
+  line("Episodes per week (last 12 weeks)",{b:1,s:13});
+  const end=new Date();end.setHours(24,0,0,0);const wk=[...Array(12)].map((_,i)=>{const b=end.getTime()-(12-i)*7*DAY;return {b,n:entries.filter(x=>x.t>=b&&x.t<b+7*DAY).length}});
+  const mx=Math.max(3,...wk.map(w=>w.n)),bw=(W-2*M)/12,bh=70;if(y+bh+30>H-M){doc.addPage();y=M}
+  wk.forEach((w,i)=>{const h=w.n/mx*bh;doc.setFillColor(w.n>=3?192:255,w.n>=3?57:159,w.n>=3?43:67);if(w.n)doc.rect(M+i*bw+4,y+bh-h,bw-8,h,"F");doc.setFontSize(9);doc.setFont("helvetica","bold");if(w.n)doc.text(String(w.n),M+i*bw+bw/2,y+bh-h-3,{align:"center"});doc.setFont("helvetica","normal");doc.text(new Date(w.b).toLocaleDateString(undefined,{month:"numeric",day:"numeric"}),M+i*bw+bw/2,y+bh+12,{align:"center"})});
+  doc.setDrawColor(180);doc.line(M,y+bh,W-M,y+bh);y+=bh+32;
+  line("Episodes",{b:1,s:13});
+  if(!entries.length)line("None logged.");
+  for(const e of entries.slice(0,150)){line(fmt(e.t)+"  -  "+(e.look.map(v=>G.look.find(o=>o[0]==v)[1]).join(", ")||"no details"),{b:1,s:10.5});if(e.note)line(e.note,{s:10,i:14});y+=2}
+  const sl=summaryLines();if(sl.length){y+=8;line("Latest checker answers",{b:1,s:13});for(const t of sl)line(t,{s:10})}
+  y+=10;line("Made with a symptom checker, not a vet. Plant info from the ASPCA plant list.",{s:9});
+  return doc.output("blob");
+}
+$("#pdf").onclick=async()=>{
+  const b=$("#pdf"),m=$("#pmsg");b.disabled=true;m.textContent="Making PDF…";
+  const fn=`vomit-log${$("#catName").value.trim()?"-"+$("#catName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-"):""}-${localDT(new Date()).slice(0,10)}.pdf`;
+  try{
+    const blob=await makePDF();
+    const dl=window.claude?await window.claude.use("downloads").catch(()=>null):null;
+    if(window.claude&&dl){await dl.save({filename:fn,data:blob});m.textContent="Saved"}
+    else if(window.claude){m.textContent="Downloads aren't available here. Use Copy report instead."}
+    else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);m.textContent="Downloaded"}
+  }catch(e){m.textContent=e&&e.code?"Not saved.":"Couldn't make the PDF. Use Copy report instead."}
+  finally{b.disabled=false}
+};
+$("#copyRep").onclick=async()=>{
+  const t=[...reportText(),"Episodes:",...entries.slice(0,60).map(e=>`- ${fmt(e.t)}: ${e.look.map(v=>G.look.find(o=>o[0]==v)[1]).join(", ")||"no details"}${e.note?" ("+e.note+")":""}`),"",...summaryLines()].join("\n");
+  try{await navigator.clipboard.writeText(t);$("#pmsg").textContent="Copied"}catch{$("#pmsg").textContent="Copy blocked here"}
+};
+
+load();update();
+}
+</script>
+</body>
+</html>
