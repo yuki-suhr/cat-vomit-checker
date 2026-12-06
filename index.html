@@ -52,10 +52,6 @@ button{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;padding:10px 18
 button.pri{background:var(--acc);color:#1c1f26}
 button:disabled{opacity:.55;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.drop img{width:120px;height:120px;object-fit:cover;border-radius:10px}
-.drop.over{border-color:var(--acc)}
-#aiOut{margin-top:12px;font-size:15px;white-space:pre-wrap}
 .plantRow{display:flex;gap:8px}.plantRow input{flex:1}
 .pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pl span{display:inline-flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;border-radius:999px;font-size:14px;font-weight:700}
@@ -137,7 +133,7 @@ footer a{color:var(--accInk)}
 <header class="band">
   <div>
     <h1>Why is my cat throwing up?</h1>
-    <p>Describe it (or add a photo), answer a few questions about food, water and plants, and see the most likely causes as you go. Keep a log so you notice if it starts happening more often.</p>
+    <p>Describe it, answer a few questions about food, water and plants, and see the most likely causes as you go. Keep a log so you notice if it starts happening more often.</p>
     <nav class="nav"><a href="#check">Check a vomit</a><a href="#guide">Vomit guide</a><a href="#log">Vomit log</a><a href="#vet">Find a vet</a><a href="#feedback">Feedback</a></nav>
   </div>
   <img class="hero" src="cat.jpg" alt="Crying cat meme: a black and white cat with teary eyes and a paw over its mouth">
@@ -159,17 +155,8 @@ footer a{color:var(--accInk)}
 
   <section class="card">
     <h2>What did it look like?</h2>
-    <p class="hint">Type a description, add a photo, or just tap what matches.</p>
+    <p class="hint">Type a description, or just tap what matches. Not sure? Compare it with the <a href="#guide" style="color:var(--accInk)">vomit guide</a>.</p>
     <textarea id="desc" placeholder="e.g. a pile of whole kibble about 10 minutes after breakfast, no blood"></textarea>
-    <div class="drop" id="drop">
-      <img id="prev" alt="Your photo" hidden>
-      <div>
-        <label class="row"><button type="button" id="pick">Add a photo</button><input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
-        <p class="hint" id="photoHint" style="margin:6px 0 0">Or drop an image here. It stays in your browser unless you press Analyze.</p>
-      </div>
-    </div>
-    <div class="row"><button type="button" class="pri" id="ai" hidden>Analyze with Claude</button><button type="button" id="stop" hidden>Stop</button></div>
-    <div id="aiOut" aria-live="polite"></div>
     <fieldset style="margin-top:16px"><legend>Looks like</legend><div class="chips" data-g="look"></div></fieldset>
   </section>
 
@@ -498,56 +485,12 @@ $("#copy").onclick=async()=>{
   if(entries.length)lines.push(`Log: ${st.d7} in last 7 days, ${st.d30} in last 30 days; dates: ${entries.slice(0,10).map(e=>fmt(e.t)).join("; ")}`);
   try{await navigator.clipboard.writeText(lines.join("\n"));$("#copied").textContent="Copied"}catch{$("#copied").textContent="Copy blocked here"}
 };
-$("#startOver").onclick=()=>{HTMLFormElement.prototype.reset.call(form);$("#desc").value="";$("#copied").textContent="";$("#breedNote").textContent="";for(const b of document.querySelectorAll("#gcards [data-g]"))b.textContent="This matches mine";plants=[];renderPlants();$("#aiOut").textContent="";clearPhoto();try{localStorage.removeItem("vomitchk")}catch{};update()};
+$("#startOver").onclick=()=>{HTMLFormElement.prototype.reset.call(form);$("#desc").value="";$("#copied").textContent="";$("#breedNote").textContent="";for(const b of document.querySelectorAll("#gcards [data-g]"))b.textContent="This matches mine";plants=[];renderPlants();try{localStorage.removeItem("vomitchk")}catch{};update()};
 
 // remember answers in this browser
 function save(){try{const x=state();const o={breed:$("#breed").value,desc:$("#desc").value,plants:plants.map(p=>p.name)};for(const g in G)o[g]=[...x[g]];localStorage.setItem("vomitchk",JSON.stringify(o))}catch{}}
 function load(){try{const o=JSON.parse(localStorage.getItem("vomitchk")||"null");if(!o)return;$("#desc").value=o.desc||"";if(o.breed&&$("#breed").querySelector(`option[value="${String(o.breed).replace(/[^a-z]/g,"")}"]`))$("#breed").value=o.breed;breedNote();for(const g in G)for(const v of o[g]||[])setChip(g,v,true);for(const n of o.plants||[])addPlant(n)}catch{}}
 $("#desc").addEventListener("input",save);
-
-// photo
-let photo=null;
-function setPhoto(f){if(!f||!f.type.startsWith("image/"))return;photo=f;const u=URL.createObjectURL(f);$("#prev").src=u;$("#prev").hidden=false}
-function clearPhoto(){photo=null;$("#prev").hidden=true;$("#prev").removeAttribute("src")}
-$("#pick").onclick=()=>$("#file").click();
-$("#file").onchange=e=>setPhoto(e.target.files[0]);
-const dz=$("#drop");
-dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});
-dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
-dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");setPhoto(e.dataTransfer.files[0])});
-
-// Claude analysis (optional)
-(async()=>{
-  const sample=window.claude?await window.claude.use("sample").catch(()=>null):null;
-  if(!sample){$("#photoHint").textContent=window.claude?"Photo analysis isn't available here. Use the photo as a reference and tap what matches below.":"Use the photo as a reference and tap what matches below, or compare it with the vomit guide.";return}
-  const lim=await sample.limits().catch(()=>null);const canImg=!!lim?.images;
-  if(!canImg)$("#photoHint").textContent="Photo analysis isn't available in this view. Describe it in words instead.";
-  const ai=$("#ai"),stop=$("#stop"),out=$("#aiOut");ai.hidden=false;let ctl;
-  stop.onclick=()=>ctl?.abort();
-  ai.onclick=async()=>{
-    const desc=$("#desc").value.trim().slice(0,2000);
-    if(!desc&&!(photo&&canImg)){out.textContent="Add a description or a photo first.";return}
-    ctl=new AbortController();ai.disabled=true;stop.hidden=false;out.textContent="Looking…";
-    const ids=G.look.map(o=>`${o[0]} = ${o[1]}`).join("; ");
-    const prompt=`You help cat owners describe vomit for a symptom checker. You are not a vet; never diagnose.
-${photo&&canImg?"The attached image is a photo of cat vomit.":""}
-Owner's description: ${desc||"(none)"}
-Reply with only JSON: {"look": [ids from this list that clearly apply: ${ids}], "plants": [names of any house plants mentioned], "summary": "2 short sentences in plain words on what you see and what it most often means", "urgent": true|false, "urgent_reason": "short reason or empty"}.
-Set urgent true for blood, coffee-ground look, foreign objects, worms in a kitten, or lily mention. If the photo is not cat vomit, say so in summary and return empty lists.`;
-    try{
-      const opts={signal:ctl.signal,modelTier:"default"};if(photo&&canImg)opts.images=[photo];
-      const j=await sample.json(prompt,opts);
-      for(const v of Array.isArray(j?.look)?j.look:[])if(G.look.some(o=>o[0]==v))setChip("look",v,true);
-      for(const n of Array.isArray(j?.plants)?j.plants.slice(0,10):[])addPlant(String(n));
-      out.textContent=(j?.urgent?"⚠ "+(j.urgent_reason?String(j.urgent_reason)+". ":"")+"Please call your vet now.\n":"")+String(j?.summary||"")+"\n(Matches were ticked below. Check they look right.)";
-      update();
-    }catch(e){
-      const m={cancelled:"",not_granted:"Claude access was declined. Tap what matches below instead.",rate_limited:"Too many requests. Try again in a bit.",image_rejected:"That image couldn't be read. Try a JPEG or PNG.",invalid_json:"Couldn't read the answer. Try again.",refused:"Claude couldn't help with this one. Tap what matches below."};
-      out.textContent=e?.code in m?m[e.code]:"Something went wrong. Try again.";
-      if(e?.code=="not_granted"||e?.code=="sampling_disabled")ai.hidden=true;
-    }finally{ai.disabled=false;stop.hidden=true}
-  };
-})();
 
 // ---------- Vomit log ----------
 const DAY=864e5;
