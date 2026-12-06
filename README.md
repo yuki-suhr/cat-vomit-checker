@@ -1,5 +1,7 @@
 # Why is my cat throwing up? 🐱
 
+[![tests](https://github.com/yuki-suhr/cat-vomit-checker/actions/workflows/test.yml/badge.svg)](https://github.com/yuki-suhr/cat-vomit-checker/actions/workflows/test.yml)
+
 **Live site: https://yuki-suhr.github.io/cat-vomit-checker/**
 
 A free, one-page website that helps cat owners figure out why their cat threw up, keep track of how often it happens, and know when it's time to see a vet.
@@ -26,6 +28,7 @@ I wanted one place to:
 | **Vomit log** | Log each episode in seconds. See counts, a 12-week chart, and a warning when it's getting more frequent than usual. |
 | **Vet report** | Download a PDF of the log, chart and answers to show your vet. |
 | **Find a vet** | Search for emergency vets near you on Google or Apple Maps, plus US poison hotline numbers. |
+| **3 languages** | English, 한국어 (Korean) and Español (Spanish). |
 | **Feedback** | A button that opens a short feedback form. |
 
 | Vomit guide | Vomit log |
@@ -41,6 +44,8 @@ I wanted one place to:
 ## How it's built
 
 Plain HTML, CSS and JavaScript in one file (`index.html`). There's no server and no sign-up. The log is saved in the visitor's own browser, so nobody else can see it. It's hosted for free on GitHub Pages.
+
+Automated tests (`tests/site.test.js`) check the vet alerts, the cause ranking, the plant check, and the Start over and Undo buttons on every push. Run them with `npm install && npm test`.
 
 Want the details in plain English? See **[HOW-IT-WORKS.md](HOW-IT-WORKS.md)**.
 

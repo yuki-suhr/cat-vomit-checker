@@ -1,0 +1,6 @@
+{
+  "name": "cat-vomit-checker",
+  "private": true,
+  "scripts": { "test": "node --test tests/site.test.js" },
+  "devDependencies": { "jsdom": "^24.1.0" }
+}
