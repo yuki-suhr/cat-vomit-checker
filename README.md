@@ -1,6 +1,8 @@
-# Why is my cat throwing up? 🐱
+# PurrTriage 🐱
 
 [![tests](https://github.com/yuki-suhr/cat-vomit-checker/actions/workflows/test.yml/badge.svg)](https://github.com/yuki-suhr/cat-vomit-checker/actions/workflows/test.yml)
+
+**PurrTriage** helps you answer "Why is my cat throwing up?"
 
 **Live site: https://yuki-suhr.github.io/cat-vomit-checker/**
 
